@@ -1,0 +1,4 @@
+# 复制本文件为 application.properties 并填入自己的值（application.properties 不进 git）
+ai.api-key=your-api-key-here
+ai.url=https://api.deepseek.com/chat/completions
+ai.model=deepseek-chat

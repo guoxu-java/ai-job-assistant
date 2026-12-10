@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 求职助手</title>
+    <style>
+        body { font-family: system-ui; max-width: 860px; margin: 40px auto; padding: 0 20px; }
+        textarea { width: 100%; height: 110px; margin: 8px 0; font-size: 14px; }
+        button { padding: 10px 24px; font-size: 15px; cursor: pointer; }
+        .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 24px 0; }
+        pre { background: #f6f6f6; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+        h2 { font-size: 18px; margin-top: 0; }
+    </style>
+</head>
+<body>
+<h1>AI 求职助手</h1>
+
+<div class="box">
+    <h2>① JD 分析</h2>
+    <textarea id="jdText" placeholder="把岗位描述粘贴到这里"></textarea>
+    <button onclick="analyze()">分析</button>
+    <pre id="jdResult">结果会显示在这里</pre>
+</div>
+
+<div class="box">
+    <h2>② 简历匹配打分</h2>
+    <textarea id="resumeText" placeholder="把你的简历粘贴到这里"></textarea>
+    <textarea id="jdText2" placeholder="把目标岗位 JD 粘贴到这里"></textarea>
+    <button onclick="match()">打分</button>
+    <pre id="matchResult">结果会显示在这里</pre>
+</div>
+
+<script>
+    // ① 分析 JD
+    async function analyze() {
+        const jd = document.getElementById('jdText').value;
+        const el = document.getElementById('jdResult');
+        el.textContent = '分析中，请稍候…';                    // 立刻给反馈，别让用户干等
+
+        const resp = await fetch('/api/jd/analyze', {          // 调后端接口
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},     // 告诉后端"我发的是 JSON"
+            body: JSON.stringify({jdText: jd})                 // 对象 → JSON 字符串
+        });
+        el.textContent = JSON.stringify(await resp.json(), null, 2);   // 显示格式化后的结果
+    }
+
+    // ② 简历匹配
+    async function match() {
+        const resume = document.getElementById('resumeText').value;
+        const jd = document.getElementById('jdText2').value;
+        const el = document.getElementById('matchResult');
+        el.textContent = '打分中，请稍候…';
+
+        const resp = await fetch('/api/resume/match', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({resumeText: resume, jdText: jd})
+        });
+        el.textContent = JSON.stringify(await resp.json(), null, 2);
+    }
+</script>
+</body>
+</html>
