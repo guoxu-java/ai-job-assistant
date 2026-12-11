@@ -5,140 +5,291 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AI 求职助手</title>
     <style>
-        /* ===== 基础样式 ===== */
+        /* ============ 主题变量（改这里就能换配色） ============ */
+        :root {
+            --bg:          #0a0a12;
+            --bg-glow-1:   rgba(99, 102, 241, .22);
+            --bg-glow-2:   rgba(34, 211, 238, .14);
+            --card:        rgba(255, 255, 255, .035);
+            --card-border: rgba(255, 255, 255, .09);
+            --text:        #e8e9f0;
+            --text-dim:    #8b8fa3;
+            --accent:      #6366f1;
+            --accent-2:    #22d3ee;
+            --ok:          #34d399;
+            --warn:        #fbbf24;
+            --err:         #f87171;
+        }
+
         * { box-sizing: border-box; }
+
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-            background: #f5f6f8;
             margin: 0;
-            padding: 32px 16px 80px;
-            color: #1a1a1a;
-            line-height: 1.6;
+            min-height: 100vh;
+            padding: 48px 20px 100px;
+            font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            line-height: 1.65;
+            background:
+                radial-gradient(900px 500px at 15% -10%, var(--bg-glow-1), transparent 60%),
+                radial-gradient(800px 500px at 90% 10%, var(--bg-glow-2), transparent 55%),
+                var(--bg);
+            background-attachment: fixed;
         }
-        .wrap { max-width: 880px; margin: 0 auto; }
 
-        /* ===== 头部 ===== */
-        header { margin-bottom: 28px; }
-        h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .5px; }
-        .sub { color: #6b7280; font-size: 14px; }
+        /* 细网格背景，增强"技术感"，透明度极低不抢内容 */
+        body::before {
+            content: "";
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-        /* ===== 卡片 ===== */
+        .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+
+        /* ============ 头部 ============ */
+        header { margin-bottom: 34px; }
+
+        h1 {
+            font-size: 30px;
+            margin: 0 0 8px;
+            letter-spacing: .5px;
+            font-weight: 700;
+            background: linear-gradient(100deg, #fff 10%, var(--accent-2) 55%, var(--accent) 95%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sub { color: var(--text-dim); font-size: 14px; letter-spacing: .2px; }
+
+        /* ============ 卡片：玻璃质感 ============ */
         .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 22px 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.12);
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px 26px;
+            margin-bottom: 22px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow:
+                0 1px 0 rgba(255,255,255,.05) inset,
+                0 20px 40px -24px rgba(0,0,0,.9);
         }
+
+        /* 卡片顶部一条渐变高光 */
+        .card::before {
+            content: "";
+            position: absolute; top: 0; left: 20px; right: 20px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: .5;
+        }
+
         .card h2 {
             font-size: 16px;
-            margin: 0 0 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 22px; height: 22px;
-            border-radius: 50%;
-            background: #eef2ff;
-            color: #4f46e5;
-            font-size: 13px;
+            margin: 0 0 16px;
+            display: flex; align-items: center; gap: 10px;
+            color: #fff;
             font-weight: 600;
         }
 
-        /* ===== 输入 ===== */
+        .num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border-radius: 7px;
+            font-size: 12px; font-weight: 700;
+            color: var(--accent-2);
+            background: rgba(99,102,241,.16);
+            border: 1px solid rgba(99,102,241,.35);
+            box-shadow: 0 0 14px -4px var(--accent);
+        }
+
+        /* ============ 输入框 ============ */
         textarea {
             width: 100%;
-            min-height: 110px;
-            padding: 12px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+            min-height: 120px;
+            padding: 14px 16px;
             font-size: 14px;
             font-family: inherit;
+            line-height: 1.6;
+            color: var(--text);
+            background: rgba(0,0,0,.35);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 10px;
             resize: vertical;
             outline: none;
-            transition: border-color .15s;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            transition: border-color .2s, box-shadow .2s;
         }
-        textarea:focus { border-color: #6366f1; }
-        textarea::placeholder { color: #9ca3af; }
+        textarea::placeholder { color: #5b5f75; }
+        textarea:focus {
+            border-color: rgba(99,102,241,.7);
+            box-shadow: 0 0 0 3px rgba(99,102,241,.14), 0 0 22px -6px var(--accent);
+        }
 
-        /* ===== 按钮 ===== */
+        /* ============ 按钮 ============ */
         button {
-            padding: 10px 22px;
+            position: relative;
+            padding: 11px 26px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
+            font-family: inherit;
             color: #fff;
-            background: #4f46e5;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: background .15s, opacity .15s;
+            background: linear-gradient(120deg, var(--accent), #8b5cf6 55%, var(--accent-2));
+            background-size: 180% 100%;
+            background-position: 0% 50%;
+            transition: background-position .35s, box-shadow .25s, transform .1s;
+            box-shadow: 0 8px 22px -10px var(--accent);
         }
-        button:hover:not(:disabled) { background: #4338ca; }
+        button:hover:not(:disabled) {
+            background-position: 100% 50%;
+            box-shadow: 0 10px 30px -8px var(--accent), 0 0 22px -8px var(--accent-2);
+        }
+        button:active:not(:disabled) { transform: translateY(1px); }
         button:disabled { opacity: .55; cursor: not-allowed; }
 
-        /* ===== 结果区 ===== */
-        .result { margin-top: 16px; }
+        /* ============ 结果区 ============ */
+        .result { margin-top: 20px; }
         .hidden { display: none; }
 
-        .row { margin-bottom: 14px; }
+        .row { margin-bottom: 16px; }
+
         .label {
-            font-size: 12px;
-            color: #6b7280;
+            font-size: 11px;
+            color: var(--text-dim);
             text-transform: uppercase;
-            letter-spacing: .6px;
-            margin-bottom: 6px;
+            letter-spacing: 1.2px;
+            margin-bottom: 8px;
+            font-weight: 600;
         }
-        .value { font-size: 15px; font-weight: 500; }
+
+        .value { font-size: 16px; font-weight: 500; color: #fff; }
 
         /* 标签 */
-        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
         .tag {
-            background: #eef2ff;
-            color: #4338ca;
             font-size: 13px;
-            padding: 3px 10px;
-            border-radius: 999px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            color: #c7d2fe;
+            background: rgba(99,102,241,.13);
+            border: 1px solid rgba(99,102,241,.3);
             white-space: nowrap;
+            transition: box-shadow .2s, transform .2s;
         }
-        .tag.gray { background: #f3f4f6; color: #4b5563; }
+        .tag:hover {
+            box-shadow: 0 0 18px -6px var(--accent);
+            transform: translateY(-1px);
+        }
+        .tag.gray {
+            color: var(--text-dim);
+            background: rgba(255,255,255,.04);
+            border-color: rgba(255,255,255,.1);
+        }
 
         /* 列表 */
-        ul.list { margin: 0; padding-left: 20px; font-size: 14px; color: #374151; }
-        ul.list li { margin-bottom: 4px; }
+        ul.list {
+            margin: 0; padding-left: 0; list-style: none;
+            font-size: 14px;
+        }
+        ul.list li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 7px;
+            color: #c3c6d4;
+        }
+        ul.list li::before {
+            content: "";
+            position: absolute; left: 4px; top: .62em;
+            width: 5px; height: 5px; border-radius: 50%;
+            background: var(--accent-2);
+            box-shadow: 0 0 8px var(--accent-2);
+        }
 
         /* 评分 */
-        .score-box { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
-        .score-num { font-size: 42px; font-weight: 700; line-height: 1; }
-        .score-num.high { color: #059669; }
-        .score-num.mid  { color: #d97706; }
-        .score-num.low  { color: #dc2626; }
-        .score-label { font-size: 13px; color: #6b7280; }
+        .score-box {
+            display: flex; align-items: baseline; gap: 12px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+        .score-num {
+            font-size: 52px; font-weight: 800; line-height: 1;
+            letter-spacing: -2px;
+        }
+        .score-num.high { color: var(--ok);   text-shadow: 0 0 26px rgba(52,211,153,.45); }
+        .score-num.mid  { color: var(--warn); text-shadow: 0 0 26px rgba(251,191,36,.4); }
+        .score-num.low  { color: var(--err);  text-shadow: 0 0 26px rgba(248,113,113,.4); }
+        .score-label { font-size: 13px; color: var(--text-dim); }
 
-        /* 提示 / 错误 */
+        /* 提示条 */
         .notice {
-            padding: 12px 14px;
-            border-radius: 8px;
+            padding: 13px 16px;
+            border-radius: 10px;
             font-size: 14px;
-            margin-top: 12px;
+            margin-top: 14px;
+            border: 1px solid transparent;
         }
-        .notice.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-        .notice.info  { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
-        .notice.loading { background: #f9fafb; color: #4b5563; border: 1px solid #e5e7eb; }
+        .notice.error {
+            background: rgba(248,113,113,.1);
+            color: #fca5a5;
+            border-color: rgba(248,113,113,.3);
+        }
+        .notice.info {
+            background: rgba(34,211,238,.08);
+            color: #a5f3fc;
+            border-color: rgba(34,211,238,.25);
+        }
+        .notice.loading {
+            background: rgba(255,255,255,.04);
+            color: var(--text-dim);
+            border-color: rgba(255,255,255,.09);
+            position: relative;
+            overflow: hidden;
+        }
+        /* loading 时的流动光条 */
+        .notice.loading::after {
+            content: "";
+            position: absolute; left: -40%; top: 0; bottom: 0; width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(99,102,241,.35), transparent);
+            animation: sweep 1.4s linear infinite;
+        }
+        @keyframes sweep {
+            from { left: -40%; }
+            to   { left: 100%; }
+        }
 
+        /* 缓存徽章 */
         .badge {
+            display: inline-block;
             font-size: 11px;
-            background: #ecfdf5;
-            color: #047857;
-            padding: 2px 8px;
+            font-weight: 600;
+            padding: 2px 9px;
             border-radius: 999px;
-            margin-left: 6px;
+            margin-left: 8px;
             vertical-align: middle;
+            color: var(--ok);
+            background: rgba(52,211,153,.12);
+            border: 1px solid rgba(52,211,153,.32);
         }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #4b4f63;
+            letter-spacing: .3px;
+        }
+        footer a { color: #6b7192; text-decoration: none; }
+        footer a:hover { color: var(--accent-2); }
     </style>
 </head>
 <body>
@@ -146,14 +297,14 @@
 
     <header>
         <h1>AI 求职助手</h1>
-        <div class="sub">粘贴岗位 JD 自动结构化分析 · 简历与 JD 对比打分</div>
+        <div class="sub">JD 结构化分析 · 简历匹配打分 · 基于 Spring Boot 3 + LLM</div>
     </header>
 
     <!-- ========== ① JD 分析 ========== -->
     <section class="card">
         <h2><span class="num">1</span>JD 分析</h2>
         <textarea id="jdText" placeholder="把岗位描述（JD）全文粘贴到这里…"></textarea>
-        <button id="btnAnalyze" onclick="analyze()">分析</button>
+        <button id="btnAnalyze" onclick="analyze()">开始分析</button>
 
         <div id="jdNotice" class="notice hidden"></div>
         <div id="jdResult" class="result hidden"></div>
@@ -164,11 +315,16 @@
         <h2><span class="num">2</span>简历匹配打分</h2>
         <textarea id="resumeText" placeholder="把你的简历粘贴到这里…"></textarea>
         <textarea id="jdText2" placeholder="把目标岗位 JD 粘贴到这里…"></textarea>
-        <button id="btnMatch" onclick="match()">打分</button>
+        <button id="btnMatch" onclick="match()">开始打分</button>
 
         <div id="matchNotice" class="notice hidden"></div>
         <div id="matchResult" class="result hidden"></div>
     </section>
+
+    <footer>
+        Java 21 · Spring Boot 3 · SQLite · Redis · LLM API &nbsp;|&nbsp;
+        <a href="https://github.com/guoxu-java/ai-job-assistant" target="_blank">源码</a>
+    </footer>
 
 </div>
 
@@ -177,14 +333,10 @@
    工具函数
    ============================================================ */
 
-/**
- * 后端返回的 keywords 是【JSON 字符串】，例如 "[\"Java\",\"Spring\"]"，
- * 需要二次解析成真正的数组才能渲染。
- * 解析失败（空字符串、格式错）时返回空数组，页面不会崩。
- */
+/** 后端返回的数组字段是 JSON 字符串，需二次解析；失败返回空数组不崩页面 */
 function parseArr(v) {
     if (!v) return [];
-    if (Array.isArray(v)) return v;               // 已经是数组，直接用
+    if (Array.isArray(v)) return v;
     try {
         const a = JSON.parse(v);
         return Array.isArray(a) ? a : [];
@@ -193,49 +345,37 @@ function parseArr(v) {
     }
 }
 
-/* 渲染一组标签 */
-function renderTags(arr, gray) {
-    if (!arr.length) return '<span class="tag gray">无</span>';
-    return arr.map(t =>
-        `<span class="tag${gray ? ' gray' : ''}">${escapeHtml(String(t))}</span>`
-    ).join('');
-}
-
-/* 渲染无序列表 */
-function renderList(arr) {
-    if (!arr.length) return '<div class="value" style="color:#9ca3af">无</div>';
-    return '<ul class="list">' + arr.map(t =>
-        `<li>${escapeHtml(String(t))}</li>`
-    ).join('') + '</ul>';
-}
-
-/* 防 XSS：把用户/模型给的内容当纯文本渲染，不当 HTML 执行 */
+/** 防 XSS：内容一律转义成纯文本再插入 DOM */
 function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({
+    return String(s).replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
 }
 
-/* 显示提示：type = loading / error / info */
+function renderTags(arr) {
+    if (!arr.length) return '<span class="tag gray">无</span>';
+    return arr.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+}
+
+function renderList(arr) {
+    if (!arr.length) return '<div class="value" style="color:#5b5f75;font-size:14px">无</div>';
+    return '<ul class="list">' + arr.map(t => `<li>${escapeHtml(t)}</li>`).join('') + '</ul>';
+}
+
 function showNotice(el, type, text) {
     el.className = 'notice ' + type;
     el.textContent = text;
     el.classList.remove('hidden');
 }
-function hideNotice(el) {
-    el.classList.add('hidden');
-}
+function hideNotice(el) { el.classList.add('hidden'); }
 
-/* 通用请求封装：统一处理 loading、错误、超时 */
 async function postJson(url, payload) {
     const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
     });
-    if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status}（服务端异常）`);
-    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return await resp.json();
 }
 
@@ -248,12 +388,8 @@ async function analyze() {
     const notice = document.getElementById('jdNotice');
     const box = document.getElementById('jdResult');
 
-    if (!jd) {
-        showNotice(notice, 'error', '请先粘贴岗位描述');
-        return;
-    }
+    if (!jd) { showNotice(notice, 'error', '请先粘贴岗位描述'); return; }
 
-    // 进入 loading：按钮禁用 + 提示
     btn.disabled = true;
     btn.textContent = '分析中…';
     box.classList.add('hidden');
@@ -261,18 +397,8 @@ async function analyze() {
 
     try {
         const d = await postJson('/api/jd/analyze', { jdText: jd });
-
-        // 后端约定：出错时返回 { error: "..." }
-        if (d.error) {
-            showNotice(notice, 'error', d.error);
-            return;
-        }
+        if (d.error) { showNotice(notice, 'error', d.error); return; }
         hideNotice(notice);
-
-        // 渲染结果
-        const keywords = parseArr(d.keywords);
-        const reqs = parseArr(d.requirements);
-        const prefs = parseArr(d.preferences);
 
         box.innerHTML = `
             <div class="row">
@@ -285,31 +411,29 @@ async function analyze() {
                 <div class="value">${escapeHtml(d.company)}</div></div>` : ''}
             <div class="row">
                 <div class="label">高频关键词</div>
-                <div class="tags">${renderTags(keywords)}</div>
+                <div class="tags">${renderTags(parseArr(d.keywords))}</div>
             </div>
             <div class="row">
                 <div class="label">硬性要求</div>
-                ${renderList(reqs)}
+                ${renderList(parseArr(d.requirements))}
             </div>
             <div class="row">
                 <div class="label">隐性偏好</div>
-                ${renderList(prefs)}
+                ${renderList(parseArr(d.preferences))}
             </div>
             <div class="row">
                 <div class="label">分析时间</div>
-                <div class="value" style="font-size:13px;color:#6b7280">
-                    ${escapeHtml(d.created_at || '')}　·　记录 ID：${escapeHtml(d.id || '')}
+                <div class="value" style="font-size:13px;color:#6b6f85;font-weight:400">
+                    ${escapeHtml(d.created_at || '')}　·　记录 ID ${escapeHtml(d.id || '')}
                 </div>
             </div>
         `;
         box.classList.remove('hidden');
-
     } catch (e) {
         showNotice(notice, 'error', '请求失败：' + e.message);
     } finally {
-        // 无论成功失败，都恢复按钮
         btn.disabled = false;
-        btn.textContent = '分析';
+        btn.textContent = '开始分析';
     }
 }
 
@@ -323,10 +447,7 @@ async function match() {
     const notice = document.getElementById('matchNotice');
     const box = document.getElementById('matchResult');
 
-    if (!resume || !jd) {
-        showNotice(notice, 'error', '简历和 JD 都要填');
-        return;
-    }
+    if (!resume || !jd) { showNotice(notice, 'error', '简历和 JD 都要填'); return; }
 
     btn.disabled = true;
     btn.textContent = '打分中…';
@@ -334,21 +455,10 @@ async function match() {
     showNotice(notice, 'loading', '正在对比简历与 JD，通常需要 5–15 秒…');
 
     try {
-        const d = await postJson('/api/resume/match', {
-            resumeText: resume, jdText: jd
-        });
-
-        if (d.error) {
-            showNotice(notice, 'error', d.error);
-            return;
-        }
+        const d = await postJson('/api/resume/match', { resumeText: resume, jdText: jd });
+        if (d.error) { showNotice(notice, 'error', d.error); return; }
         hideNotice(notice);
 
-        const matched = parseArr(d.matched);
-        const missing = parseArr(d.missing);
-        const advice = parseArr(d.advice);
-
-        // 分数着色：>=80 绿、60-79 橙、<60 红
         const score = parseInt(d.score, 10) || 0;
         const cls = score >= 80 ? 'high' : (score >= 60 ? 'mid' : 'low');
 
@@ -359,24 +469,23 @@ async function match() {
             </div>
             <div class="row">
                 <div class="label">已匹配（你的优势）</div>
-                ${renderList(matched)}
+                ${renderList(parseArr(d.matched))}
             </div>
             <div class="row">
                 <div class="label">缺失项（需要补）</div>
-                ${renderList(missing)}
+                ${renderList(parseArr(d.missing))}
             </div>
             <div class="row">
                 <div class="label">改进建议</div>
-                ${renderList(advice)}
+                ${renderList(parseArr(d.advice))}
             </div>
         `;
         box.classList.remove('hidden');
-
     } catch (e) {
         showNotice(notice, 'error', '请求失败：' + e.message);
     } finally {
         btn.disabled = false;
-        btn.textContent = '打分';
+        btn.textContent = '开始打分';
     }
 }
 </script>
