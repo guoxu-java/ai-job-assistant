@@ -18,18 +18,32 @@ import java.util.Map;
 @RequestMapping("/api/jd")
 public class JdController {
     private final ChatClient ai;
-
+    private final RedisService redis;
     public JdController(@Value("${ai.api-key}") String apiKey,
                         @Value("${ai.url}") String url,
-                        @Value("${ai.model}") String model) {
-        this.ai = new ChatClient(apiKey,url,model);
+                        @Value("${ai.model}") String model,
+                        RedisService redis) {
+        this.ai = new ChatClient(apiKey, url, model);
+        this.redis = redis;
     }
     @PostMapping("/analyze")
     public Map<String,String> analyze(@RequestBody Map<String,String> body){
-
         String now = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         String jdText = body.get("jdText");
+        String cacheKey = "jd:analysis:" + Math.abs(jdText.hashCode());
+        String cached = redis.get(cacheKey);
+        if (cached != null) {
+            ObjectMapper m = new ObjectMapper();
+            Map<String, String> hit = null;
+            try {
+                hit = m.readValue(cached, Map.class);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+            hit.put("fromCache", "true");
+            return hit;
+        }
         String raw = ai.chat(buildPrompt(jdText));
         ObjectMapper mapper = new ObjectMapper();
         Map<String,String> result = new HashMap<>();
@@ -73,6 +87,7 @@ public class JdController {
             result.put("requirements",requirements);
             result.put("preferences",preferences);
             result.put("created_at",created_at);
+            redis.set(cacheKey, mapper.writeValueAsString(result), 3600);
             return result;
         } catch (JsonProcessingException e) {
             result.put("error", "AI 返回的不是合法 JSON：" + e.getMessage());

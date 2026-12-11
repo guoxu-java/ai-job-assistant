@@ -83,12 +83,19 @@ Content-Type: application/json
 cp src/main/resources/application.properties.example src/main/resources/application.properties
 ```
 
-填入自己的模型服务信息（`application.properties` 已被 `.gitignore` 排除，不会提交）：
+填入自己的模型服务信息。仓库中的 `application.properties` 只包含占位符，真实值通过环境变量注入：
 
 ```properties
-ai.api-key=your-api-key
-ai.url=https://api.deepseek.com/chat/completions
-ai.model=deepseek-chat
+ai.api-key=${AI_API_KEY:}
+ai.url=${AI_URL:https://api.deepseek.com/chat/completions}
+ai.model=${AI_MODEL:deepseek-flash}
+server.port=${PORT:8080}
+```
+
+然后设置环境变量（IDEA：Run → Edit Configurations → Environment variables）：
+
+```
+AI_API_KEY=你的key;AI_URL=https://api.deepseek.com/chat/completions;AI_MODEL=deepseek-flash
 ```
 
 **2. 建表**
@@ -137,7 +144,8 @@ curl -X POST http://localhost:8080/api/jd/analyze \
 
 ## 后续计划
 
-- [ ] Redis 缓存热点分析结果
+- [x] Redis 缓存热点分析结果（以 JD 文本哈希为 key，TTL 1 小时，Redis 不可用时优雅降级）
+- [ ] SQLite 迁移到持久化存储（云挂载卷或 PostgreSQL），避免容器重启丢数据
 - [ ] 数据访问层迁移到 MyBatis
 - [ ] 多步智能体：分析 JD → 匹配简历 → 生成面试问题
 - [ ] 部署上线（Railway / 阿里云）
