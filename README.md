@@ -2,6 +2,8 @@
 
 一个面向求职场景的 AI 应用：粘贴岗位 JD 自动结构化分析，拿简历与 JD 对比打分，输出可执行的改进建议。
 
+**🔗 在线体验：https://ai-job-assistant-production-1366a80b.up.railway.app**
+
 后端 Spring Boot 3 + LLM API，数据落 SQLite，前端静态页面通过 `fetch` 调用接口。
 
 ---

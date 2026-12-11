@@ -2,63 +2,383 @@
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AI 求职助手</title>
     <style>
-        body { font-family: system-ui; max-width: 860px; margin: 40px auto; padding: 0 20px; }
-        textarea { width: 100%; height: 110px; margin: 8px 0; font-size: 14px; }
-        button { padding: 10px 24px; font-size: 15px; cursor: pointer; }
-        .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 24px 0; }
-        pre { background: #f6f6f6; padding: 12px; white-space: pre-wrap; word-break: break-all; }
-        h2 { font-size: 18px; margin-top: 0; }
+        /* ===== 基础样式 ===== */
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8;
+            margin: 0;
+            padding: 32px 16px 80px;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+        .wrap { max-width: 880px; margin: 0 auto; }
+
+        /* ===== 头部 ===== */
+        header { margin-bottom: 28px; }
+        h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .5px; }
+        .sub { color: #6b7280; font-size: 14px; }
+
+        /* ===== 卡片 ===== */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.12);
+        }
+        .card h2 {
+            font-size: 16px;
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ===== 输入 ===== */
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 12px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border-color .15s;
+            margin-bottom: 10px;
+        }
+        textarea:focus { border-color: #6366f1; }
+        textarea::placeholder { color: #9ca3af; }
+
+        /* ===== 按钮 ===== */
+        button {
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            background: #4f46e5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .15s, opacity .15s;
+        }
+        button:hover:not(:disabled) { background: #4338ca; }
+        button:disabled { opacity: .55; cursor: not-allowed; }
+
+        /* ===== 结果区 ===== */
+        .result { margin-top: 16px; }
+        .hidden { display: none; }
+
+        .row { margin-bottom: 14px; }
+        .label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 6px;
+        }
+        .value { font-size: 15px; font-weight: 500; }
+
+        /* 标签 */
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag {
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 13px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .tag.gray { background: #f3f4f6; color: #4b5563; }
+
+        /* 列表 */
+        ul.list { margin: 0; padding-left: 20px; font-size: 14px; color: #374151; }
+        ul.list li { margin-bottom: 4px; }
+
+        /* 评分 */
+        .score-box { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+        .score-num { font-size: 42px; font-weight: 700; line-height: 1; }
+        .score-num.high { color: #059669; }
+        .score-num.mid  { color: #d97706; }
+        .score-num.low  { color: #dc2626; }
+        .score-label { font-size: 13px; color: #6b7280; }
+
+        /* 提示 / 错误 */
+        .notice {
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+        .notice.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .notice.info  { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+        .notice.loading { background: #f9fafb; color: #4b5563; border: 1px solid #e5e7eb; }
+
+        .badge {
+            font-size: 11px;
+            background: #ecfdf5;
+            color: #047857;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
-<h1>AI 求职助手</h1>
+<div class="wrap">
 
-<div class="box">
-    <h2>① JD 分析</h2>
-    <textarea id="jdText" placeholder="把岗位描述粘贴到这里"></textarea>
-    <button onclick="analyze()">分析</button>
-    <pre id="jdResult">结果会显示在这里</pre>
-</div>
+    <header>
+        <h1>AI 求职助手</h1>
+        <div class="sub">粘贴岗位 JD 自动结构化分析 · 简历与 JD 对比打分</div>
+    </header>
 
-<div class="box">
-    <h2>② 简历匹配打分</h2>
-    <textarea id="resumeText" placeholder="把你的简历粘贴到这里"></textarea>
-    <textarea id="jdText2" placeholder="把目标岗位 JD 粘贴到这里"></textarea>
-    <button onclick="match()">打分</button>
-    <pre id="matchResult">结果会显示在这里</pre>
+    <!-- ========== ① JD 分析 ========== -->
+    <section class="card">
+        <h2><span class="num">1</span>JD 分析</h2>
+        <textarea id="jdText" placeholder="把岗位描述（JD）全文粘贴到这里…"></textarea>
+        <button id="btnAnalyze" onclick="analyze()">分析</button>
+
+        <div id="jdNotice" class="notice hidden"></div>
+        <div id="jdResult" class="result hidden"></div>
+    </section>
+
+    <!-- ========== ② 简历匹配打分 ========== -->
+    <section class="card">
+        <h2><span class="num">2</span>简历匹配打分</h2>
+        <textarea id="resumeText" placeholder="把你的简历粘贴到这里…"></textarea>
+        <textarea id="jdText2" placeholder="把目标岗位 JD 粘贴到这里…"></textarea>
+        <button id="btnMatch" onclick="match()">打分</button>
+
+        <div id="matchNotice" class="notice hidden"></div>
+        <div id="matchResult" class="result hidden"></div>
+    </section>
+
 </div>
 
 <script>
-    // ① 分析 JD
-    async function analyze() {
-        const jd = document.getElementById('jdText').value;
-        const el = document.getElementById('jdResult');
-        el.textContent = '分析中，请稍候…';                    // 立刻给反馈，别让用户干等
+/* ============================================================
+   工具函数
+   ============================================================ */
 
-        const resp = await fetch('/api/jd/analyze', {          // 调后端接口
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},     // 告诉后端"我发的是 JSON"
-            body: JSON.stringify({jdText: jd})                 // 对象 → JSON 字符串
-        });
-        el.textContent = JSON.stringify(await resp.json(), null, 2);   // 显示格式化后的结果
+/**
+ * 后端返回的 keywords 是【JSON 字符串】，例如 "[\"Java\",\"Spring\"]"，
+ * 需要二次解析成真正的数组才能渲染。
+ * 解析失败（空字符串、格式错）时返回空数组，页面不会崩。
+ */
+function parseArr(v) {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;               // 已经是数组，直接用
+    try {
+        const a = JSON.parse(v);
+        return Array.isArray(a) ? a : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+/* 渲染一组标签 */
+function renderTags(arr, gray) {
+    if (!arr.length) return '<span class="tag gray">无</span>';
+    return arr.map(t =>
+        `<span class="tag${gray ? ' gray' : ''}">${escapeHtml(String(t))}</span>`
+    ).join('');
+}
+
+/* 渲染无序列表 */
+function renderList(arr) {
+    if (!arr.length) return '<div class="value" style="color:#9ca3af">无</div>';
+    return '<ul class="list">' + arr.map(t =>
+        `<li>${escapeHtml(String(t))}</li>`
+    ).join('') + '</ul>';
+}
+
+/* 防 XSS：把用户/模型给的内容当纯文本渲染，不当 HTML 执行 */
+function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+/* 显示提示：type = loading / error / info */
+function showNotice(el, type, text) {
+    el.className = 'notice ' + type;
+    el.textContent = text;
+    el.classList.remove('hidden');
+}
+function hideNotice(el) {
+    el.classList.add('hidden');
+}
+
+/* 通用请求封装：统一处理 loading、错误、超时 */
+async function postJson(url, payload) {
+    const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}（服务端异常）`);
+    }
+    return await resp.json();
+}
+
+/* ============================================================
+   ① JD 分析
+   ============================================================ */
+async function analyze() {
+    const jd = document.getElementById('jdText').value.trim();
+    const btn = document.getElementById('btnAnalyze');
+    const notice = document.getElementById('jdNotice');
+    const box = document.getElementById('jdResult');
+
+    if (!jd) {
+        showNotice(notice, 'error', '请先粘贴岗位描述');
+        return;
     }
 
-    // ② 简历匹配
-    async function match() {
-        const resume = document.getElementById('resumeText').value;
-        const jd = document.getElementById('jdText2').value;
-        const el = document.getElementById('matchResult');
-        el.textContent = '打分中，请稍候…';
+    // 进入 loading：按钮禁用 + 提示
+    btn.disabled = true;
+    btn.textContent = '分析中…';
+    box.classList.add('hidden');
+    showNotice(notice, 'loading', '正在调用模型分析，通常需要 3–10 秒…');
 
-        const resp = await fetch('/api/resume/match', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({resumeText: resume, jdText: jd})
-        });
-        el.textContent = JSON.stringify(await resp.json(), null, 2);
+    try {
+        const d = await postJson('/api/jd/analyze', { jdText: jd });
+
+        // 后端约定：出错时返回 { error: "..." }
+        if (d.error) {
+            showNotice(notice, 'error', d.error);
+            return;
+        }
+        hideNotice(notice);
+
+        // 渲染结果
+        const keywords = parseArr(d.keywords);
+        const reqs = parseArr(d.requirements);
+        const prefs = parseArr(d.preferences);
+
+        box.innerHTML = `
+            <div class="row">
+                <div class="label">岗位</div>
+                <div class="value">${escapeHtml(d.title || '未识别')}
+                    ${d.fromCache ? '<span class="badge">缓存命中</span>' : ''}
+                </div>
+            </div>
+            ${d.company ? `<div class="row"><div class="label">公司</div>
+                <div class="value">${escapeHtml(d.company)}</div></div>` : ''}
+            <div class="row">
+                <div class="label">高频关键词</div>
+                <div class="tags">${renderTags(keywords)}</div>
+            </div>
+            <div class="row">
+                <div class="label">硬性要求</div>
+                ${renderList(reqs)}
+            </div>
+            <div class="row">
+                <div class="label">隐性偏好</div>
+                ${renderList(prefs)}
+            </div>
+            <div class="row">
+                <div class="label">分析时间</div>
+                <div class="value" style="font-size:13px;color:#6b7280">
+                    ${escapeHtml(d.created_at || '')}　·　记录 ID：${escapeHtml(d.id || '')}
+                </div>
+            </div>
+        `;
+        box.classList.remove('hidden');
+
+    } catch (e) {
+        showNotice(notice, 'error', '请求失败：' + e.message);
+    } finally {
+        // 无论成功失败，都恢复按钮
+        btn.disabled = false;
+        btn.textContent = '分析';
     }
+}
+
+/* ============================================================
+   ② 简历匹配打分
+   ============================================================ */
+async function match() {
+    const resume = document.getElementById('resumeText').value.trim();
+    const jd = document.getElementById('jdText2').value.trim();
+    const btn = document.getElementById('btnMatch');
+    const notice = document.getElementById('matchNotice');
+    const box = document.getElementById('matchResult');
+
+    if (!resume || !jd) {
+        showNotice(notice, 'error', '简历和 JD 都要填');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '打分中…';
+    box.classList.add('hidden');
+    showNotice(notice, 'loading', '正在对比简历与 JD，通常需要 5–15 秒…');
+
+    try {
+        const d = await postJson('/api/resume/match', {
+            resumeText: resume, jdText: jd
+        });
+
+        if (d.error) {
+            showNotice(notice, 'error', d.error);
+            return;
+        }
+        hideNotice(notice);
+
+        const matched = parseArr(d.matched);
+        const missing = parseArr(d.missing);
+        const advice = parseArr(d.advice);
+
+        // 分数着色：>=80 绿、60-79 橙、<60 红
+        const score = parseInt(d.score, 10) || 0;
+        const cls = score >= 80 ? 'high' : (score >= 60 ? 'mid' : 'low');
+
+        box.innerHTML = `
+            <div class="score-box">
+                <span class="score-num ${cls}">${score}</span>
+                <span class="score-label">/ 100 · 匹配度</span>
+            </div>
+            <div class="row">
+                <div class="label">已匹配（你的优势）</div>
+                ${renderList(matched)}
+            </div>
+            <div class="row">
+                <div class="label">缺失项（需要补）</div>
+                ${renderList(missing)}
+            </div>
+            <div class="row">
+                <div class="label">改进建议</div>
+                ${renderList(advice)}
+            </div>
+        `;
+        box.classList.remove('hidden');
+
+    } catch (e) {
+        showNotice(notice, 'error', '请求失败：' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '打分';
+    }
+}
 </script>
 </body>
 </html>
